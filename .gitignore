@@ -218,3 +218,45 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+# ==========================================
+# YOLO Project - Git Ignore
+# ==========================================
+
+# 1. 원본 데이터 및 학습 데이터셋
+data/
+datasets/
+YOLO_dataset*/
+YOLO_preprocessed/
+YOLO_kickboard_experiments/
+roboflow/
+
+# 2. YOLO 학습 결과 및 모델 가중치
+runs/
+yolo_runs/
+weights/
+*.pt
+*.pth
+*.onnx
+
+# 3. 대용량 압축 파일
+*.zip
+*.7z
+*.rar
+
+# 4. Python 임시 파일
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 5. Jupyter 임시 파일
+.ipynb_checkpoints/
+
+# 6. 개인정보 및 인증 정보
+.env
+.env.*
+*.key
+
+# 7. Windows 임시 파일
+Thumbs.db
+Desktop.ini
