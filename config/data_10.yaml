@@ -1,0 +1,15 @@
+path: "C:/YOLO_dataset_linked"
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: person
+  1: car
+  2: bicycle
+  3: motorcycle
+  4: truck
+  5: pole
+  6: tree_trunk
+  7: bollard
+  8: movable_signage
+  9: barricade

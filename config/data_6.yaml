@@ -1,0 +1,12 @@
+path: C:/YOLO_dataset_6class
+train: images/train
+val: images/val
+test: images/test
+nc: 6
+names:
+- person
+- vehicle
+- two_wheeler
+- vertical_obstacle
+- bollard
+- movable_signage
