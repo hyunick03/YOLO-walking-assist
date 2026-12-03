@@ -1,151 +1,122 @@
-# YOLO 기반 보행 장애물 탐지 프로젝트
+# 시각장애인 보행 안전을 위한 보행 장애물 탐지 모델 비교
 
-> **목표:** 보행 영상에서 사람, 차량, 이륜 이동수단 및 보행 장애물을 탐지하고, 클래스 통합과 킥보드 데이터 추가가 탐지 성능에 미치는 영향을 비교합니다. 시각장애인 보행 보조를 염두에 둔 학기 프로젝트입니다.
-
-**진행 현황 기준일:** 2026-11-18  
-**주요 모델:** Ultralytics YOLO11n  
-**현재 단계:** 킥보드 재라벨링 Version 3 확보 → 최종 검사 및 AI-Hub 6클래스 데이터셋 병합 준비
+> **연구 진행 중** | AI-Hub 「인도(人道) 보행 영상」 기반 객체 탐지 | 최종 업데이트: 2026-12-04
 
 ## 1. 프로젝트 개요
 
-AI-Hub 보행 영상 데이터를 YOLO 객체 탐지 형식으로 전처리하고, 데이터 분포를 분석한 뒤 YOLO11n 기준 모델을 학습했습니다. 이후 클래스 간 의미가 겹치는 항목을 통합하여 **10개 클래스에서 6개 클래스로 변경**했습니다. 기존 AI-Hub 데이터에서 충분히 다루지 못한 전동 킥보드는 별도의 Roboflow 데이터로 보강하고 있습니다.
+보행 환경의 사람, 차량, 이륜 이동체, 기둥·나무줄기, 볼라드, 이동식 간판을 탐지하는 모델을 학습하고 비교합니다. 목표는 보행 보조 관점에서 **탐지 누락(Recall)**과 **정확한 객체 위치 탐지(mAP)**를 함께 분석하는 것입니다. 현재 YOLO11 계열 모델과 다른 구조의 Faster R-CNN ResNet50-FPN을 비교하는 중입니다. 실시간 보행 안전 성능이 검증된 완성 제품이 아닙니다.
 
-주요 작업 흐름은 다음과 같습니다.
+- **데이터 출처**: [AI-Hub 「인도(人道) 보행 영상」 (데이터셋 189)](https://aihub.or.kr/aihubdata/data/view.do?dataSetSn=189)
+- **핵심 데이터셋**: B — 6개 클래스, Train **10,000장**, Validation **1,792장**, Test **3,906장**
+- **비교 모델**: YOLO11n, YOLO11s, YOLO11m(예정), Faster R-CNN ResNet50-FPN(학습 중)
+- **주요 평가지표**: Precision, Recall, mAP@0.5, mAP@0.5:0.95, 클래스별 성능, 소형 객체 오류 분석
 
-1. AI-Hub 어노테이션을 YOLO 형식으로 변환하고 EDA 수행
-2. 10클래스 YOLO11n 기준 모델 학습
-3. 교수님 피드백을 반영해 6클래스 데이터셋 구성
-4. 외부 킥보드 이미지의 중복 확인 및 500장 선별
-5. 사람(`person`)과 킥보드 본체(`two_wheeler`)를 분리해 재라벨링·검수
-6. **예정:** 최종 데이터 검사, 데이터셋 병합, 동일 조건 모델 비교
+## 2. 데이터 구성과 6개 클래스
 
-## 2. 탐지 클래스
-
-최종 6클래스 데이터셋의 **고정 클래스 ID**는 다음과 같습니다.
-
-| ID | 클래스 | 포함 대상 |
-| ---: | --- | --- |
-| 0 | `person` | 사람 |
-| 1 | `vehicle` | 자동차, 트럭 |
-| 2 | `two_wheeler` | 자전거, 오토바이, 전동 킥보드 |
-| 3 | `vertical_obstacle` | 전봇대, 나무줄기 |
+| 클래스 ID (YOLO) | 클래스명 | 통합 대상 |
+|---:|---|---|
+| 0 | `person` | 보행자 |
+| 1 | `vehicle` | 승용차, 트럭 |
+| 2 | `two_wheeler` | 자전거, 오토바이, 킥보드 |
+| 3 | `vertical_obstacle` | 전봇대·기둥, 나무줄기 |
 | 4 | `bollard` | 볼라드 |
-| 5 | `movable_signage` | 이동식 표지판 |
+| 5 | `movable_signage` | 이동식 간판 |
 
-기존 10클래스는 `person`, `car`, `bicycle`, `motorcycle`, `truck`, `pole`, `tree_trunk`, `bollard`, `movable_signage`, `barricade`입니다. 6클래스로 전환하면서 `car + truck`, `bicycle + motorcycle`, `pole + tree_trunk`를 각각 통합하고, 객체 수가 적은 `barricade`는 제외했습니다.
+초기 10클래스 실험(A)에서 6클래스(B)로 라벨 체계를 정비했습니다. B를 **모델 구조 비교의 공통 기준 데이터셋**으로 사용합니다. 원본 AI-Hub 데이터 및 원본/변환 이미지·라벨은 GitHub 저장소에 넣지 않습니다. 상세: [`docs/DATASET.md`](docs/DATASET.md).
 
-> **주의:** Roboflow 내보내기 파일은 클래스 ID가 알파벳 순서로 바뀔 수 있습니다. 외부 데이터 병합 전 **내보낸 `data.yaml`의 `names`를 읽어** 위 ID 순서로 변환해야 합니다.
+## 3. 주요 실험 현황
 
-## 3. 데이터셋 현황
+### 3.1 A/B/C/D — YOLO11n 데이터셋 변경 실험 (Test)
 
-| 데이터셋 | Train | Validation | Test | 상태 |
-| --- | ---: | ---: | ---: | --- |
-| AI-Hub 10클래스 | 10,000 | 1,792 | 3,906 | 구성 및 기준 모델 학습 완료 |
-| AI-Hub 6클래스 | 10,000 | 1,792 | 3,906 | 클래스 통합 및 데이터셋 생성 완료 |
-| 킥보드 재라벨링 데이터 | 500 | 0 | 0 | Version 3 생성·다운로드 완료, 최종 검사 전 |
-| **병합 예정 6클래스 데이터** | **10,500** | **1,792** | **3,906** | **아직 생성 전** |
+| 실험 | 데이터 변화 | Train | Test Recall | Test mAP50 | Test mAP50-95 |
+|---|---|---:|---:|---:|---:|
+| A | 초기 10클래스 | 10,000 | 0.5463 | 0.6094 | 0.3578 |
+| **B** | **6클래스 기준** | **10,000** | **0.5954** | **0.6688** | **0.3953** |
+| C | B + 킥보드 500장 추가 | 10,500 | 0.5966 | 0.6665 | 0.3943 |
+| D | C + 광도 증강 1,000장 추가 | 11,500 | 0.5935 | 0.6655 | 0.3936 |
 
-- AI-Hub 10클래스 및 6클래스 데이터셋은 동일한 이미지 분할을 기반으로 합니다. 데이터셋 구성 시 원본 파일 그룹을 고려해 분할했습니다.
-- 외부 킥보드 데이터는 Roboflow에서 확보한 이미지 중 중복 및 기존 분할과의 겹침을 점검한 뒤 500장을 선별했습니다.
-- 킥보드 학습용 500장은 **학습 데이터에만 추가**할 계획입니다. 기존 AI-Hub 검증·시험 이미지 수는 변경하지 않습니다.
-- 원본 이미지·대량 라벨·학습 가중치는 GitHub에 포함하지 않고 별도 저장소(예: 팀 공유 Google Drive)에 관리합니다. 데이터 이용 및 재배포 조건을 준수해야 합니다.
+**주의:** A는 클래스 수가 달라 B/C/D와 수치를 직접 대등하게 비교하기 어렵습니다. B/C/D의 수치 차이는 매우 작으며, B는 절대적 우승 모델이 아니라 후속 모델 비교용 **일관된 기준 데이터셋**입니다.
 
-### 킥보드 라벨 검수 기록
+### 3.2 동일 B Validation — YOLO11n vs YOLO11s
 
-- 파일럿 120장 재라벨링 → 신규 380장 추가 → 총 500장 검수
-- 사람은 `person`, 킥보드의 프레임·핸들·데크·바퀴 등 **본체는 `two_wheeler`**로 구분해 라벨링
-- Version 2 검사 시 **500장 / 전체 2,447개 객체 / `two_wheeler` 732개 / 해당 클래스가 있는 이미지 481장** 확인
-- Version 2에서 킥보드 라벨 누락 의심 이미지 19장과 IoU 0.90 이상 동일 클래스 중복 박스 의심 3쌍을 확인했고, Roboflow에서 재검토·수정함
-- 수정 사항을 반영한 **Version 3를 생성·다운로드했으나, Version 3의 실제 객체 수·중복 박스 수·좌표 오류 검사는 아직 완료하지 않음**
+| 모델 | Precision | Recall | mAP50 | mAP50-95 |
+|---|---:|---:|---:|---:|
+| YOLO11n | 0.7282 | 0.5550 | 0.6263 | 0.3691 |
+| **YOLO11s** | **0.7794** | **0.6151** | **0.6930** | **0.4226** |
 
-> 위 2,447개 및 732개는 **Version 2의 과거 검사 결과**이며 Version 3의 최종 통계가 아닙니다.
+CSV 원본: [`results/B_YOLO11n_vs_s_Val_overall.csv`](results/B_YOLO11n_vs_s_Val_overall.csv), [`results/B_YOLO11n_vs_s_Val_per_class.csv`](results/B_YOLO11n_vs_s_Val_per_class.csv).
 
-## 4. 기준 모델 결과
+### 3.3 Faster R-CNN ResNet50-FPN — 진행 중
 
-**YOLO11n / AI-Hub 10클래스 / 75 epochs**
+- **팀원 원본 실험**: 기존 설정 Batch 4 / 내부 640~1024 / AMP OFF, 1 Epoch Val mAP50 **0.6295**, mAP50-95 **0.3407**; 속도 개선 설정 Batch 16 / 640 패딩 / AMP ON, 1 Epoch Val mAP50 **0.4988**, mAP50-95 **0.2523**.
+- **F-2 독립 실험**: Batch 4 / 내부 640~1024 / AMP ON / SGD lr 0.005 / COCO pretrained. 2026-12-03 기준 Epoch 1 Val mAP50-95 **0.3375**, Epoch 2 **0.3514**. **75 Epoch 목표로 학습 중이며 최종 결과가 아닙니다.**
+- F-2 고정 임계값 P/R(`conf=0.25`, `IoU=0.5`)은 YOLO 기본 평가의 Precision/Recall과 **동일한 방식이 아닐 수 있어 직접 비교하지 않습니다.** mAR100도 YOLO Recall과 다릅니다.
 
-| 지표 | 검증 결과 |
-| --- | ---: |
-| Precision (B) | 0.6762 |
-| Recall (B) | 0.5186 |
-| mAP@0.50 (B) | 0.5765 |
-| mAP@0.50:0.95 (B) | 0.3380 |
-
-초기 계획은 100 epochs였으나 무료 Colab GPU 사용 한도로 75 epochs에서 학습이 종료되었습니다. **6클래스 기준 모델 및 킥보드 병합 모델의 학습 결과는 아직 없습니다.** 클래스 정의가 달라진 10클래스와 6클래스 mAP를 단순 비교하여 성능 향상으로 해석하지 않습니다.
-
-## 5. 저장소 구조
-
-아래는 코드와 문서 관리용 **권장 구조**입니다. 일부 하위 폴더·파일은 정리 과정에서 추가될 수 있습니다.
+## 4. 리포지터리 구조
 
 ```text
 .
-├── README.md
-├── .gitignore
-├── configs/
-│   ├── data_10class.yaml          # AI-Hub 10클래스 설정 복사본
-│   └── data_6class.yaml           # AI-Hub 6클래스 설정 복사본
-├── notebooks/                    # 전처리, EDA, 데이터셋 구성, 라벨 검사, 학습 노트북
-├── scripts/                      # 재사용 가능한 Python 스크립트
-├── results/                      # 요약 통계, EDA 그림, 소형 CSV, 평가 결과
-└── docs/                         # 프로젝트 계획, 진행 기록, 팀 공유 문서
+├── README.md                      # 프로젝트 소개 및 연구 현황
+├── .gitignore                     # 이미지·라벨·가중치·체크포인트 보호
+├── requirements.txt               # 실험용 기본 Python 라이브러리
+├── notebooks/
+│   ├── 01_AIHub_EDA_and_preprocessing.ipynb
+│   ├── 02_YOLO11s_B_resume_training.ipynb
+│   ├── 03_YOLO11n_vs_s_B_validation.ipynb
+│   ├── 04_FasterRCNN_B_original_team_notebook.ipynb
+│   └── 05_FasterRCNN_B_F2_AMP_BS4_resume.ipynb
+├── scripts/
+│   └── build_yolo_hardlink_dataset.py
+├── results/
+│   ├── B_YOLO11n_vs_s_Val_overall.csv
+│   └── B_YOLO11n_vs_s_Val_per_class.csv
+├── docs/
+│   ├── DATASET.md                 # 데이터 출처, 클래스·분할, 라이선스 주의
+│   ├── EXPERIMENTS.md             # 진행 상황과 평가 해석 주의
+│   └── GITHUB_UPLOAD_GUIDE.md     # GitHub·Colab 업로드 방법
+└── data/
+    └── README.md                 # 원본 데이터 미포함 안내
 ```
 
-- `configs/`의 YAML 파일에 로컬 PC 절대경로가 있다면 사용 환경에 맞게 수정해야 합니다.
-- `notebooks/`, `scripts/`에 실제로 존재하는 파일을 기준으로 관리하며, 위 구조는 파일명까지 강제하지 않습니다.
-- 데이터 분할 및 외부 이미지 선별 기록은 크기와 공개 가능 여부를 확인한 뒤 `results/` 또는 `docs/`에 보관합니다.
+노트북의 **실행 출력과 실행 카운트는 정리**했지만, 소스 코드와 실험 설정은 유지했습니다. Colab과 개인 PC의 데이터 경로는 각 환경에 맞게 설정해야 합니다. 일부 이전 노트북은 원래 실험 당시 사용한 폴더 구조를 가정합니다.
 
-### 로컬 작업 폴더 예시 (GitHub 미포함)
+## 5. Colab에서 실행하는 방법
 
-```text
-C:\YOLO_dataset_linked       # AI-Hub 10클래스 데이터셋
-C:\YOLO_dataset_6class       # AI-Hub 6클래스 데이터셋
-C:\YOLO_external_data        # 킥보드 원본·검수·Roboflow 내보내기
-C:\YOLO_models               # 학습 가중치
-C:\YOLO_preprocessed         # 초기 전처리 및 EDA 산출물
-```
+1. AI-Hub에서 이용 권한에 따라 데이터를 별도로 내려받아 전처리합니다. 우리 팀에서 만든 6클래스 B ZIP이 있다면 **본인 Google Drive에 별도로 보관**합니다.
+2. [Google Colab](https://colab.research.google.com/)에서 필요한 `.ipynb` 파일을 열고 GPU 런타임을 선택합니다.
+3. 노트북의 데이터 ZIP 경로, Google Drive 경로를 확인합니다. 예시:
+   `MyDrive/Team_Dataset/Dataset/YOLO_dataset_6class.zip`
+4. 셀을 위에서부터 실행합니다. Faster R-CNN F-2는 마지막 `train_session()` 셀에서 학습을 시작하며, Drive `checkpoint_last.pth`로 이어 학습할 수 있습니다.
+5. 학습 완료 후 Validation 결과를 기록하고, 최종 모델 비교에서 **동일한 평가 조건**을 사용합니다. Test 데이터는 모델 선택·튜닝에 사용하지 않습니다.
 
-위 경로는 개발 PC의 **예시 경로**이며, GitHub 저장소만 복제한다고 데이터셋이나 학습 가중치가 함께 제공되지는 않습니다.
+> 참고: Faster R-CNN F-2 노트북은 `TOTAL_EPOCHS=75`와 별도로 `MAX_EPOCHS_THIS_SESSION` 설정을 사용합니다. 기본 2이며, 런타임이 오래 유지되는 경우 75로 바꿔 연속 학습할 수 있습니다. 중단된 경우 상위 셀을 재실행한 다음 `train_session()`을 호출합니다. 복구는 마지막 정상 저장 시점부터입니다.
 
-## 6. 개발 환경 및 실행 안내
+## 6. 재현성과 평가 주의사항
 
-- 데이터 전처리·분석: Windows + Jupyter Notebook (Anaconda)
-- 모델 학습: Google Colab + Ultralytics YOLO11
-- 데이터 라벨링: Roboflow
-- 협업: GitHub(코드·설정·문서) / 별도 공유 저장소(이미지·모델)
+- **데이터 통일**: B Train/Val/Test 고정. Train과 Validation/Test 간 데이터 누출을 피합니다.
+- **YOLO vs Faster R-CNN**: 같은 데이터/클래스/평가 기준을 사용하지만, 모델 구조에 따라 배치·리사이즈·학습률은 달리 설정 가능합니다.
+- **YOLO class 0~5 → Torchvision Faster R-CNN label 1~6**; 0은 배경이므로 총 `num_classes=7`로 설정합니다.
+- **Validation 성능 vs Test 성능**: 분할이 다르므로 섞어서 순위를 매기지 않습니다.
+- **실험 1 Epoch vs 75 Epoch**: 진행 단계가 달라 최종 성능으로 단정하지 않습니다.
+- **소형 객체 오류**: 기존 B 기준 작은 객체에서 더 높은 미매칭 비율이 관찰됐으며, 이는 원인을 확정하는 인과관계는 아닙니다.
+- **학습 모델 가중치**는 Drive에서 따로 관리합니다. 코드만으로 원본 데이터셋·학습 체크포인트가 자동 제공되지는 않습니다.
 
-처음 실행하는 팀원은 다음 사항을 확인하세요.
+## 7. 다음 단계
 
-1. 필요한 데이터셋을 이용 조건에 맞게 별도로 확보합니다.
-2. `configs/`의 YAML 클래스 이름과 ID 순서를 확인합니다.
-3. YAML 데이터셋 경로를 자신의 PC 또는 Colab 경로에 맞게 수정합니다.
-4. `notebooks/`, `scripts/`에서 해당 단계의 코드를 실행합니다. (실행 순서 및 패키지 버전은 추후 확정)
-5. 학습 실험의 설정값과 결과를 `results/` 및 `docs/`에 기록합니다.
+- [x] AI-Hub 데이터 탐색·전처리 및 B 데이터셋 구성
+- [x] YOLO11n A/B/C/D 비교 및 B 오류 분석
+- [x] B 데이터셋 기반 YOLO11s 학습 및 Validation 비교
+- [ ] Faster R-CNN F-2 75 Epoch 학습 종료·성능 정리
+- [ ] YOLO11m 학습 및 Validation 평가
+- [ ] 모든 후보 모델의 동일 지표 비교 및 최종 Test 평가
+- [ ] 추론 시간·모델 크기 등 실용성 비교
 
-## 7. 향후 실험 계획
+## 8. 출처와 데이터 사용 조건
 
-1. **Version 3 최종 검증:** 이미지/라벨 각 500개 여부, 클래스 ID 변환, 좌표 오류, 누락·중복 박스 및 표본 시각 검수
-2. **병합 데이터셋 생성:** 기존 6클래스 Train 10,000장에 킥보드 500장을 더해 Train 10,500장 구성. 원본 폴더와 기존 Val/Test는 보존
-3. **공정한 비교 학습:** 같은 YOLO11n 구조와 학습 조건으로 (A) AI-Hub 6클래스 모델, (B) 킥보드 병합 6클래스 모델 학습
-4. **성능 분석:** Precision, Recall, mAP@0.50, mAP@0.50:0.95 및 클래스별 지표, 오탐·미탐 사례 비교
-5. **킥보드 별도 평가:** 킥보드 정답이 정확히 주석된 독립 평가 이미지를 별도로 마련하여 탐지 품질 확인
-6. **선택적 확장:** 영상 추론 및 음성 경고 시연. 주차된 킥보드의 안정적인 탐지와 실제 거리 추정은 후속 과제로 검토
+본 프로젝트는 AI-Hub 「인도(人道) 보행 영상」을 이용했습니다. AI-Hub의 데이터 원본은 이용 조건에 따라 재배포가 제한됩니다. 이 리포지터리는 **학습 코드와 연구 과정·집계 결과만** 제공합니다. 이미지와 정답 라벨은 직접 AI-Hub에서 적법한 권한으로 받아야 합니다.
 
-### 평가 시 주의사항
+- [AI-Hub 데이터 페이지](https://aihub.or.kr/aihubdata/data/view.do?dataSetSn=189)
+- [AI-Hub FAQ](https://aihub.or.kr/aihubnews/faq/list.do)
+- [AI-Hub 이용 정책](https://aihub.or.kr/intrcn/guid/usagepolicy.do)
 
-- 기존 AI-Hub Validation/Test에는 킥보드가 있어도 `two_wheeler` 정답이 누락된 경우가 있을 수 있어, 해당 이미지의 킥보드 탐지가 오탐(False Positive)처럼 계산될 수 있습니다.
-- 외부 킥보드 원본에는 정확히 같은 이미지나 유사 장면이 여러 분할에 나타날 수 있어, 독립 평가셋을 만들 때 원본 이미지 해시와 촬영 장면/출처 단위의 중복을 함께 점검해야 합니다.
-- **Version 3 검증 완료 전에는 병합 데이터의 최종 객체 수나 개선된 모델 성능을 확정하지 않습니다.**
-
-## 8. 파일 공유 원칙
-
-| GitHub에 포함 | 별도 저장소에 보관 |
-| --- | --- |
-| `.ipynb`, `.py`, `.yaml`, README 및 문서 | AI-Hub/Roboflow 원본 이미지와 전체 YOLO 라벨 |
-| 소형 EDA 그래프, 통계 CSV, 실험 기록 | 데이터셋 ZIP, 대용량 영상 |
-| 데이터 분할 방법 및 검수 결과 요약 | 학습 체크포인트(`.pt`)와 대용량 실행 결과 |
-
-공개 저장소에 파일을 올리기 전에는 데이터 라이선스, 개인정보, API 키 및 개인 PC의 민감한 경로가 포함되어 있지 않은지 확인합니다.
-
----
-
-**다음 작업:** `kickboard_relabel_500_v3` ZIP의 최종 검사 및 6클래스 ID 통일 → AI-Hub 6클래스 데이터와 안전하게 병합 → 동일 조건 YOLO11n 실험.
+**팀 내부용 발표·학습 결과의 공개 범위 및 모델 가중치 재배포 허용 여부는 별도로 확인 후 결정합니다.**
