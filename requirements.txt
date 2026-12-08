@@ -1,11 +1,31 @@
-# Colab의 사전 설치 Torch / Torchvision은 CUDA 버전에 맞춰 유지하는 편이 안전합니다.
-# torch
-# torchvision
-ultralytics>=8.3
+# YOLO-walking-assist | common dependencies (Google Colab / Python)
+# Covers YOLO11n/s/m, YOLOv8s (additional experiment), Faster R-CNN,
+# preprocessing, validation and report figures.
+#
+# IMPORTANT — PyTorch / CUDA
+# Google Colab already provides a GPU-specific torch + torchvision pair.
+# Keep that compatible pair rather than pinning/reinstalling it here.
+# For local execution, install a matching torch + torchvision pair FIRST
+# using the selector at https://pytorch.org/get-started/locally/
+# Then install this file: python -m pip install -r requirements.txt
+#
+# This is a shared dependency list, NOT an exact historical environment lock.
+# Exact experiment versions and GPU details belong in docs/EXPERIMENTS.md.
+
+# YOLO11 / YOLOv8: train, validation and prediction
+ultralytics>=8.4,<9
+
+# Faster R-CNN COCO-style mAP / mAR evaluation
+torchmetrics>=1.3
+pycocotools>=2.0.7
+
+# Dataset analysis, preprocessing and plots
 numpy
 pandas
 matplotlib
 Pillow
 PyYAML
-torchmetrics>=1.3
-pycocotools>=2.0.7
+tqdm
+
+# Optional only for historical notebooks that actually call Roboflow:
+# roboflow

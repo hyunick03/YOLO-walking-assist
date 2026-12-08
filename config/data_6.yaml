@@ -1,12 +1,15 @@
-path: C:/YOLO_dataset_6class
+# B 실험: AI-Hub 보행 영상, 통합 6개 클래스 (후속 모델 비교 공통 기준)
+# path는 ZIP 파일이 아닌 압축 해제된 데이터셋 최상위 폴더입니다.
+# 아래는 Colab 경로 예시입니다. 실제 폴더 위치가 다르면 path만 수정하세요.
+path: /content/YOLO_dataset_6class
 train: images/train
 val: images/val
 test: images/test
 nc: 6
 names:
-- person
-- vehicle
-- two_wheeler
-- vertical_obstacle
-- bollard
-- movable_signage
+  0: person
+  1: vehicle
+  2: two_wheeler
+  3: vertical_obstacle
+  4: bollard
+  5: movable_signage
