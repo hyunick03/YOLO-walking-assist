@@ -1,0 +1,2 @@
+﻿실험,실제 Epoch,Val mAP50,Test mAP50,Test mAP50-95,two_wheeler Recall,비고
+D / 악조건 증강,75 / 75,0.6262,0.6655,0.3936,0.5554,"1~71 Epoch Colab T4, 72~75 Epoch 로컬(NVIDIA GeForce RTX 4050 Laptop GPU)"

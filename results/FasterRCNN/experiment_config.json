@@ -1,0 +1,19 @@
+{
+  "batch_size": 4,
+  "min_size": 640,
+  "max_size": 1024,
+  "amp": true,
+  "lr": 0.005,
+  "dataset_size": 10000,
+  "trainable_backbone_layers": 3,
+  "seed": 42,
+  "classes": [
+    "person",
+    "vehicle",
+    "two_wheeler",
+    "vertical_obstacle",
+    "bollard",
+    "movable_signage"
+  ],
+  "target_epochs": 75
+}

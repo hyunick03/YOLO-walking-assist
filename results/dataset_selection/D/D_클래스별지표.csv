@@ -1,0 +1,13 @@
+﻿split,class,precision,recall,mAP50,mAP50-95
+val,person,0.7968,0.5527,0.6494,0.3703
+val,vehicle,0.8185,0.7845,0.8551,0.5922
+val,two_wheeler,0.6532,0.5045,0.5585,0.2937
+val,vertical_obstacle,0.7142,0.5308,0.6201,0.309
+val,bollard,0.6677,0.5225,0.5411,0.2888
+val,movable_signage,0.6922,0.4516,0.5327,0.3349
+test,person,0.8009,0.5934,0.6903,0.3943
+test,vehicle,0.849,0.7814,0.8667,0.6053
+test,two_wheeler,0.6739,0.5554,0.6043,0.3231
+test,vertical_obstacle,0.7116,0.6088,0.6835,0.3705
+test,bollard,0.7091,0.5705,0.6168,0.336
+test,movable_signage,0.6877,0.4513,0.5312,0.3324

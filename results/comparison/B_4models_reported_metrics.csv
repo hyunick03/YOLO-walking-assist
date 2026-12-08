@@ -1,0 +1,5 @@
+﻿model,data_variant,test_images,precision_reported,recall_reported,pr_definition,map50_reported,map50_95_reported,best_epoch_reported,source,comparison_caveat
+YOLO11n,B_6class,3906,0.7393,0.5954,Ultralytics_summary,0.6688,0.3953,not_verified,docs/EXPERIMENTS.md (project baseline),YOLO11n separate re-eval has 0.6671/0.3963
+YOLO11s,B_6class,3906,0.7775852851337813,0.6667340657802189,Ultralytics_summary,0.7364911568158011,0.45784963782015137,64,B_YOLO11s_Test_20261208_134439_report_pack.zip/test_metrics.json,Test manifests still require cross-model comparison
+YOLO11m,B_6class,3906,0.8043,0.7043,Ultralytics_summary,0.7792,0.4971,56,B_YOLO11m_결과보고서.docx,Source is team report; raw metrics pending
+Faster R-CNN,B_6class,3906,0.427750177430802,0.8548693654080736,fixed_conf_0.25_iou_0.5,0.7246942520141602,0.40565383434295654,4,FasterRCNN_F2_report_pack.zip/test_metrics.json,P/R uses non-comparable threshold policy; Test manifest cross-check pending

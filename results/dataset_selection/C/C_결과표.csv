@@ -1,0 +1,2 @@
+﻿실험,실제 Epoch,Val mAP50,Test mAP50,Test mAP50-95,two_wheeler Recall,비고
+C / 킥보드 500장 추가,75 / 75,0.6286,0.6665,0.3943,0.5554,"Colab T4, 54 Epoch에서 resume 후 75 Epoch 완료"

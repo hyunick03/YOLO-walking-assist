@@ -1,0 +1,44 @@
+{
+  "source": "원본 FasterRCNN F2 학습 파일/CSV",
+  "classes": [
+    "person",
+    "vehicle",
+    "two_wheeler",
+    "vertical_obstacle",
+    "bollard",
+    "movable_signage"
+  ],
+  "train_rows": 75,
+  "last_epoch": 75,
+  "last_train_loss": 0.3122385953336954,
+  "best_validation_epoch": 4,
+  "best_validation": {
+    "mAP50": 0.6825725436210632,
+    "mAP50_95": 0.3804488480091095,
+    "mAR100": 0.4928582608699798,
+    "precision_conf025_iou050": 0.463534383642522,
+    "recall_conf025_iou050": 0.813181421718273,
+    "val_minutes": 3.2854330590333274
+  },
+  "model_path": "/content/drive/MyDrive/Team_Dataset/training_runs/F2_FasterRCNN_BS4_AMP_640_1024/best_weights.pth",
+  "original_config": {
+    "batch_size": 4,
+    "min_size": 640,
+    "max_size": 1024,
+    "amp": true,
+    "lr": 0.005,
+    "dataset_size": 10000,
+    "trainable_backbone_layers": 3,
+    "seed": 42,
+    "classes": [
+      "person",
+      "vehicle",
+      "two_wheeler",
+      "vertical_obstacle",
+      "bollard",
+      "movable_signage"
+    ],
+    "target_epochs": 75
+  },
+  "note": "validation fixed-threshold P/R (conf 0.25 / IoU 0.5)는 YOLO의 기본 P/R과 정의가 다를 수 있음"
+}

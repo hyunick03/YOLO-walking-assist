@@ -1,0 +1,28 @@
+{
+  "split": "test",
+  "dataset_root": "/content/FasterRCNN_B_dataset/YOLO_dataset_6class",
+  "num_images": 3906,
+  "is_full_split": true,
+  "model": "Faster R-CNN ResNet50-FPN, 6 classes + background",
+  "weights": "best_weights.pth",
+  "input_resize": {
+    "min_size": 640,
+    "max_size": 1024
+  },
+  "mAP50": 0.7246942520141602,
+  "mAP50_95": 0.40565383434295654,
+  "mAR100": 0.5242353081703186,
+  "precision_conf025_iou050": 0.427750177430802,
+  "recall_conf025_iou050": 0.8548693654080736,
+  "f1_conf025_iou050": 0.570193281047483,
+  "fixed_confidence_threshold": 0.25,
+  "fixed_iou_threshold": 0.5,
+  "num_ground_truth_boxes": 35251,
+  "inference_seconds_excluding_dataloader": 133.43318741000144,
+  "throughput_images_per_second_excluding_dataloader": 29.273077229265283,
+  "eval_batch_size": 2,
+  "device": "cuda",
+  "torch_version": "2.14.1+cu130",
+  "torchvision_version": "0.29.1+cu130",
+  "note": "P/R/F1/confusion matrix use conf=0.25 and IoU=0.5 matching; mAP is COCO-style. Inference throughput excludes dataloader time; do not directly compare with other runtime settings."
+}

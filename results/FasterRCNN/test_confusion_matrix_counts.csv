@@ -1,0 +1,8 @@
+﻿,person,vehicle,two_wheeler,vertical_obstacle,bollard,movable_signage,background_true
+person,4546,2,27,5,20,29,5374
+vehicle,5,11505,33,1,0,4,10945
+two_wheeler,17,11,1143,0,4,2,1963
+vertical_obstacle,11,3,2,9115,0,8,17093
+bollard,4,0,0,3,2545,28,2912
+movable_signage,4,1,1,7,35,1193,1849
+background_pred,841,895,247,1673,779,502,0

@@ -1,0 +1,5 @@
+﻿dataset,num_classes,train_images,val_images,test_images,precision_reported,recall_reported,map50_reported,map50_95_reported,source,comment
+A,10,10000,1792,3906,0.6858,0.5463,0.6094,0.3578,A_10클래스_YOLO11n_실험결과보고서_그래프포함_최종.docx,A=10 classes; not directly comparable to 6 classes
+B,6,10000,1792,3906,0.7393,0.5954,0.6688,0.3953,docs/EXPERIMENTS.md (project baseline report),Selected baseline; re-eval reports may differ
+C,6,10500,1792,3906,0.7307,0.5966,0.6665,0.3943,docs/EXPERIMENTS.md (project baseline report),B + 500 kickboard train images
+D,6,11500,1792,3906,0.7387,0.5935,0.6655,0.3936,docs/EXPERIMENTS.md (project baseline report),C + 1000 brightness-augmented train images

@@ -1,0 +1,34 @@
+{
+  "experiment": "B / YOLO11s",
+  "model_weights": "/content/gdrive/MyDrive/Team_Dataset/training_runs/E1_YOLO11s_B_75ep/weights/best.pt",
+  "split": "test",
+  "num_images": 3906,
+  "num_classes": 6,
+  "class_names": [
+    "person",
+    "vehicle",
+    "two_wheeler",
+    "vertical_obstacle",
+    "bollard",
+    "movable_signage"
+  ],
+  "test_images_path": "/content/YOLO11s_B_eval_data/YOLO_dataset_6class_kickboard_robust/images/test",
+  "test_filename_manifest_sha256": "a93d355d5cedbf2d47470d2b2704ad5fce4afdca5fb2eba0059a2ce0644cbf6a",
+  "imgsz": 640,
+  "batch": 16,
+  "device": "0",
+  "device_name": "NVIDIA L4",
+  "ultralytics_version": "8.4.230",
+  "torch_version": "2.14.1+cu130",
+  "Precision": 0.7775852851337813,
+  "Recall": 0.6667340657802189,
+  "mAP50": 0.7364911568158011,
+  "mAP50_95": 0.45784963782015137,
+  "speed_ms_per_image": {
+    "preprocess": 0.3789506456732937,
+    "inference": 2.1885344344597963,
+    "loss": 0.0005342921146158274,
+    "postprocess": 0.9027328714799059
+  },
+  "note": "Ultralytics Test validation metrics; P/R are Ultralytics summary results, not fixed-confidence P/R; do not compare FPS without matching hardware and measurement."
+}

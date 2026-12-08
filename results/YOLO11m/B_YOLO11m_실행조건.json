@@ -1,0 +1,25 @@
+{
+  "experiment": "B",
+  "dataset": "YOLO_dataset_6class",
+  "counts": {
+    "train": 10000,
+    "val": 1792,
+    "test": 3906
+  },
+  "model": "yolo11m.pt",
+  "start_weights": "yolo11m.pt",
+  "environment": "Colab",
+  "gpu": "Tesla T4",
+  "ultralytics": "8.4.212",
+  "torch": "2.14.1+cu130",
+  "python": "3.13.16",
+  "epochs": 75,
+  "imgsz": 640,
+  "batch": 16,
+  "seed": 42,
+  "deterministic": true,
+  "optimizer": "SGD",
+  "lr0": 0.01,
+  "patience": 100,
+  "save_period": 10
+}
